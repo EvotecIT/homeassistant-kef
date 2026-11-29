@@ -62,7 +62,7 @@ exemption needs the rule's permitted reason and product-specific evidence.
 | docs-examples | Partial | Automation guide exists; validate examples against current entities/actions. |
 | docs-known-limitations | Partial | Model notes exist; reconcile protocol and feature restrictions with evidence. |
 | docs-supported-devices | Partial | Device support guide exists; distinguish tested hardware from protocol-based expectations. |
-| docs-supported-functions | Partial | Feature checklist exists; reconcile platforms and per-model capability gating. |
+| docs-supported-functions | Partial | The [standby guide](configuration.md#standby-usb-audio-and-computer-visibility) explains the Analog (AUX) second wake-up option. [HA standby and wake tests](../tests/components/kef/test_standby_wake.py) cover model filtering, reading and setting the option, and the ECO restriction. The rest of the feature checklist still needs per-model verification. |
 | docs-troubleshooting | Review | Cover connection, authentication, discovery, diagnostics, and recovery with actionable steps. |
 | docs-use-cases | Partial | Automation examples exist; verify complete user workflows. |
 | dynamic-devices | Review | Determine applicability for one-speaker-per-entry ownership and document the rule-permitted exemption if appropriate. |

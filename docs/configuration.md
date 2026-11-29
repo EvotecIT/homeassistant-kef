@@ -162,6 +162,9 @@ For an LSX II used as a USB speaker:
 These settings follow the [LSX II manual, sections 12 and 14.7](https://assets.kef.com/product-support/lsx-2/LSX_II_Product_Manual_EN_v9.pdf).
 Other models can have different inputs and wake behavior.
 
+To wake an LSX II from its analogue input, leave ECO mode and set **Second
+wake-up source** to **Analog**. KEF Connect calls this input **AUX**.
+
 Existing entity IDs and automation values remain unchanged. The control names
 explain that `20 minutes` means ECO and `Default` means no additional wake input.
 Use those same values in `select.select_option` actions.
