@@ -133,6 +133,7 @@ WAKE_SOURCE_OPTIONS = {
     "bluetooth": "Bluetooth",
     "usb": "USB",
     "optical": "Optical",
+    "analog": "Analog",
     "tv": "TV",
 }
 

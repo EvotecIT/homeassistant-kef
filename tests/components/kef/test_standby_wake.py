@@ -31,6 +31,7 @@ async def test_wake_options_follow_model_inputs(hass, model):
     entity = KefSelect(coordinator, next(d for d in SELECTS if d.key == "wake_source"))
     assert "Default" in entity.options
     assert "Wi-Fi" in entity.options
+    assert ("Analog" in entity.options) is (model in {"LSXII", "LS50WII", "LS60W"})
     assert ("USB" in entity.options) is (model in {"LSXII", "LSXIILT"})
     if model not in {"LSXII", "LSXIILT"}:
         with pytest.raises(HomeAssistantError) as error:
@@ -67,9 +68,14 @@ async def test_stale_select_action_rejects_eco_wake_conflict(
     assert coordinator.data.wake_source == wake
 
 
-async def test_configuration_actions_restore_compatible_choices(hass):
+@pytest.mark.parametrize(
+    ("wake_source", "option"), [("usb", "USB"), ("analog", "Analog")],
+)
+async def test_configuration_actions_restore_compatible_choices(
+    hass, wake_source, option,
+):
     """The standard HA actions can clear wake, enable ECO, then leave ECO."""
-    snapshot = replace(TEST_SNAPSHOT, wake_source="usb")
+    snapshot = replace(TEST_SNAPSHOT, wake_source=wake_source)
     entry = MockConfigEntry(
         domain=DOMAIN, title=snapshot.device.device_name,
         unique_id=snapshot.device.unique_id,
@@ -103,6 +109,7 @@ async def test_configuration_actions_restore_compatible_choices(hass):
         await hass.async_block_till_done()
 
     try:
+        assert hass.states.get(ids["wake_source"]).state == option
         assert "20 minutes" not in (
             hass.states.get(ids["standby_mode"]).attributes["options"]
         )
@@ -110,15 +117,15 @@ async def test_configuration_actions_restore_compatible_choices(hass):
         await select("standby_mode", "20 minutes")
         assert hass.states.get(ids["wake_source"]).attributes["options"] == ["Default"]
         await select("standby_mode", "Never")
-        assert "USB" in hass.states.get(ids["wake_source"]).attributes["options"]
-        await select("wake_source", "USB")
+        assert option in hass.states.get(ids["wake_source"]).attributes["options"]
+        await select("wake_source", option)
         assert hass.states.get(ids["standby_mode"]).state == "Never"
-        assert hass.states.get(ids["wake_source"]).state == "USB"
+        assert hass.states.get(ids["wake_source"]).state == option
         assert client.async_set_standby_mode.await_args_list[0].args == (
             "standby_20mins",
         )
-        assert client.async_set_wake_source.await_args_list[0].args == (
-            "wakeup_default",
-        )
+        assert [call.args for call in client.async_set_wake_source.await_args_list] == [
+            ("wakeup_default",), (wake_source,),
+        ]
     finally:
         assert await hass.config_entries.async_unload(entry.entry_id)
