@@ -13,7 +13,7 @@ artifact and device qualification remain separate.
 Run the existing test environment on Linux, including WSL:
 
 ```bash
-python -m pip install -e '.[test]' homeassistant==2026.9.4 pytest-homeassistant-custom-component==0.13.367
+python -m pip install -e '.[test]' homeassistant==2026.9.4 pytest-homeassistant-custom-component==0.13.367 habluetooth==6.26.11
 ruff check .
 python -m mypy --strict custom_components/kef
 pytest --cov=custom_components.kef --cov-branch --cov-report=term-missing
