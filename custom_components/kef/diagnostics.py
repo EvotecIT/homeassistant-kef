@@ -9,6 +9,7 @@ from typing import Any
 from homeassistant.components.diagnostics import async_redact_data
 from homeassistant.const import __version__ as HA_VERSION
 from homeassistant.core import HomeAssistant
+from homeassistant.helpers import entity_registry as er
 from homeassistant.loader import async_get_integration
 
 from .const import DOMAIN
@@ -53,7 +54,18 @@ async def async_get_config_entry_diagnostics(
     interval = coordinator.update_interval if coordinator else None
     history = entry_history(hass, entry.entry_id)
     integration = await async_get_integration(hass, DOMAIN)
+    entities = er.async_entries_for_config_entry(er.async_get(hass), entry.entry_id)
     data = {
+        "diagnostic_schema_version": 1,
+        "entities": {
+            "total": len(entities),
+            "disabled": sum(entity.disabled for entity in entities),
+            "unavailable": sum(
+                not entity.disabled
+                and hass.states.is_state(entity.entity_id, "unavailable")
+                for entity in entities
+            ),
+        },
         "home_assistant_version": HA_VERSION,
         "integration_version": integration.version,
         "python_version": platform.python_version(),
@@ -64,6 +76,7 @@ async def async_get_config_entry_diagnostics(
         "entry_state": entry.state.value,
         "health": {
             **history.summary(),
+            "has_snapshot": snapshot is not None,
             "last_update_success": coordinator.last_update_success
             if coordinator else None,
             "last_error": describe_error(last_error) if last_error is not None else [],
