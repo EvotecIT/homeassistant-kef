@@ -126,3 +126,9 @@ For a native app connected to the same Home Assistant setup:
   on iPhone, iPad, Apple Watch, and Mac.
 
 Neither app is required to use this project.
+
+### Support diagnostics
+
+Download diagnostics from the speaker entry before reloading it. Compare the last update
+with snapshot availability and counts of disabled and unavailable entities. These counts
+exclude entity names and IDs. Review the report before sharing it.

@@ -46,7 +46,18 @@ async def test_diagnostics_hide_identity_and_preserve_operating_state(
     entry.runtime_data = KefCoordinator(hass, entry)
     entry.runtime_data.data = snapshot
 
+    from homeassistant.helpers import entity_registry as er
+
+    entry.add_to_hass(hass)
+    registry = er.async_get(hass)
+    entity = registry.async_get_or_create(
+        "sensor", DOMAIN, "private-sensor", config_entry=entry
+    )
+    hass.states.async_set(entity.entity_id, "unavailable")
     result = await async_get_config_entry_diagnostics(hass, entry)
+    assert result["entities"] == {"total": 1, "disabled": 0, "unavailable": 1}
+    assert entity.entity_id not in str(result)
+    assert result["health"]["has_snapshot"]
 
     assert all(value == REDACTED for value in result["entry"].values())
     assert result["options"] == {"password": REDACTED, "scan_interval": 30}
@@ -78,6 +89,8 @@ async def test_diagnostics_for_unloaded_entry(hass):
     result = await async_get_config_entry_diagnostics(hass, entry)
     assert result["entry"]["host"] == REDACTED
     assert result["entry_state"] == entry.state.value
+    assert result["diagnostic_schema_version"] == 1
+    assert not result["health"]["has_snapshot"]
     assert "device" not in result
     assert result["health"]["last_update_success"] is None
     assert result["recent_events"] == []
